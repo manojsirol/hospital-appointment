@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block title %}Payment{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-5"><div class="card p-4">
+  <h4 class="fw-bold mb-1">Confirm & Pay</h4>
+  <p class="text-muted mb-4">Review your booking details</p>
+  <div class="bg-light rounded p-3 mb-4">
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Patient</span><strong>{{ form.name }}</strong></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Doctor</span><strong>Dr. {{ doctor.name }}</strong></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Date</span><strong>{{ slot.slot_date }}</strong></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Time</span><strong>{{ slot.slot_time[:5] }}</strong></div>
+    <hr><div class="d-flex justify-content-between"><span class="fw-bold">Total Fee</span><strong class="text-primary fs-5">₹{{ doctor.fee }}</strong></div>
+  </div>
+  <p class="text-muted small mb-2">Payment method:</p>
+  <div class="d-flex gap-2 mb-4">
+    <div class="border rounded p-2 text-center flex-fill po active border-primary bg-primary text-white" onclick="sp(this)">📱 UPI</div>
+    <div class="border rounded p-2 text-center flex-fill po" onclick="sp(this)">💳 Card</div>
+    <div class="border rounded p-2 text-center flex-fill po" onclick="sp(this)">🏦 Net Banking</div>
+  </div>
+  <form method="POST" action="/process_payment" id="pf">
+    <button type="button" onclick="pay()" id="pb" class="btn btn-primary w-100 py-2">Pay ₹{{ doctor.fee }} & Confirm</button>
+  </form>
+  <div id="pd" class="text-center d-none mt-3">
+    <div class="spinner-border text-primary mb-2"></div><p id="pt" class="text-muted">Processing...</p>
+  </div>
+</div></div></div>{% endblock %}
+{% block extra_js %}<script>
+function sp(el){document.querySelectorAll('.po').forEach(e=>{e.className='border rounded p-2 text-center flex-fill po';});el.classList.add('border-primary','bg-primary','text-white');}
+function pay(){
+  document.getElementById('pb').classList.add('d-none');document.getElementById('pd').classList.remove('d-none');
+  const m=['Processing payment...','Verifying transaction...','Almost done...'];let i=0;
+  const iv=setInterval(()=>{if(i<m.length){document.getElementById('pt').textContent=m[i++];}else{clearInterval(iv);document.getElementById('pf').submit();}},1000);
+}
+</script>{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Booking Confirmed!{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 text-center"><div class="card p-5">
+  <div style="font-size:4rem;">✅</div>
+  <h2 class="fw-bold mt-3">Booking Confirmed!</h2>
+  <p class="text-muted">Payment successful. Show this ID at reception.</p>
+  <div class="my-4 p-3 rounded" style="background:#f0fdf4;border:2px dashed #22c55e;">
+    <div class="text-muted small">YOUR BOOKING ID</div>
+    <div class="fw-bold fs-2 text-success">{{ booking_id }}</div>
+  </div>
+  <div class="text-start bg-light rounded p-3 mb-4">
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Patient</span><strong>{{ patient.name }}</strong></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Doctor</span><strong>Dr. {{ doctor.name }}</strong></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Date</span><strong>{{ slot.slot_date }}</strong></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Time</span><strong>{{ slot.slot_time[:5] }}</strong></div>
+    <div class="d-flex justify-content-between"><span class="text-muted">Paid</span><strong class="text-success">₹100 ✓</strong></div>
+  </div>
+  <button onclick="window.print()" class="btn btn-outline-primary me-2">🖨 Print</button>
+  <a href="/" class="btn btn-primary">Book Another</a>
+</div></div></div>{% endblock %}

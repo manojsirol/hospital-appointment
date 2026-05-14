@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block title %}Home — HospitalApp{% endblock %}{% block content %}
+<div class="text-center py-5 mb-4" style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:16px;color:white;">
+  <h1 class="fw-bold">Book Your Doctor Appointment</h1>
+  <p class="text-secondary">Simple, fast. No login needed. Fill 4 fields and get your slot.</p>
+  <a href="/book" class="btn btn-primary btn-lg mt-2">Book Now →</a>
+</div>
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <button class="btn btn-primary btn-sm filter-btn" onclick="filterDocs('all',this)">All Doctors</button>
+  {% for spec in specializations %}<button class="btn btn-outline-secondary btn-sm filter-btn" onclick="filterDocs('{{spec}}',this)">{{spec}}</button>{% endfor %}
+</div>
+<div class="row g-4" id="dg">
+  {% for d in doctors %}
+  <div class="col-md-4 dc" data-spec="{{d.specialization}}">
+    <div class="card h-100 p-3">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div style="width:55px;height:55px;border-radius:50%;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:1.6rem;">👨‍⚕️</div>
+        <div><h5 class="mb-0 fw-bold">Dr. {{d.name}}</h5><span class="badge bg-primary">{{d.specialization}}</span></div>
+      </div>
+      <p class="text-muted small mb-1">⏱ {{d.experience_years}} yrs exp | Max {{d.max_patients_per_day}}/day</p>
+      <p class="text-muted small mb-3">🕐 {{d.start_time[:5]}} – {{d.end_time[:5]}}</p>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="fw-bold text-primary fs-5">₹{{d.fee}}</span>
+        <a href="/book?doctor_id={{d.id}}" class="btn btn-primary btn-sm">Book Slot</a>
+      </div>
+    </div>
+  </div>
+  {% else %}<div class="col-12 text-center text-muted py-5"><h4>No doctors yet</h4><p><a href="/login">Admin login</a> to add doctors</p></div>{% endfor %}
+</div>{% endblock %}
+{% block extra_js %}<script>
+function filterDocs(spec,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>{b.className='btn btn-outline-secondary btn-sm filter-btn';});
+  btn.className='btn btn-primary btn-sm filter-btn';
+  document.querySelectorAll('.dc').forEach(c=>{c.style.display=(spec==='all'||c.dataset.spec===spec)?'block':'none';});
+}
+</script>{% endblock %}

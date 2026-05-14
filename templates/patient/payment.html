@@ -1,0 +1,57 @@
+{% extends "patient/base.html" %}
+
+{% block title %}Payment - Hospital Booking{% endblock %}
+
+{% block content %}
+<div class="page-title">Confirm Payment</div>
+<p class="page-subtitle">Review the appointment details and complete the payment.</p>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <h3>Payment Total</h3>
+    <div style="margin-top: 1rem; display: grid; gap: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; color: var(--muted);">
+            <span>Consultation Fee</span>
+            <strong>₹{{ doctor.fee }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 700;">
+            <span>Total amount</span>
+            <span>₹{{ doctor.fee }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card details-panel">
+        <h3>Appointment Details</h3>
+        <div style="display: grid; gap: 0.85rem; margin-top: 1rem;">
+            <div><strong>Patient</strong><br>{{ form.name }} · Age {{ form.age }}</div>
+            <div><strong>City</strong><br>{{ form.city }}</div>
+            <div><strong>Doctor</strong><br>Dr. {{ doctor.name }} — {{ doctor.specialization }}</div>
+            <div><strong>Date & Time</strong><br>{{ slot.slot_date }} · {{ slot.slot_time }}</div>
+        </div>
+    </div>
+    <div class="card details-panel">
+        <h3>Payment Method</h3>
+        <form method="POST" action="{{ url_for('patient.process_payment') }}">
+            <div class="form-group" style="margin-top: 1rem;">
+                <label><input type="radio" name="payment_method" value="card" checked> Debit/Credit Card</label>
+            </div>
+            <div class="form-group">
+                <label><input type="radio" name="payment_method" value="upi"> UPI</label>
+            </div>
+            <div class="form-group">
+                <label><input type="radio" name="payment_method" value="wallet"> Digital Wallet</label>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1; min-width: 180px;">Confirm & Pay ₹{{ doctor.fee }}</button>
+                <a href="{{ url_for('patient.slots') }}" class="btn btn-secondary" style="flex: 1; min-width: 180px;">Change Slot</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+    <h3>Important</h3>
+    <p style="margin-top: 0.75rem; color: var(--muted);">This is a demo booking flow. The payment step is simulated.</p>
+</div>
+{% endblock %}

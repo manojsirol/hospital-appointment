@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title">Admin Dashboard</div>
+<p class="page-subtitle">Track doctor availability and manage appointment data.</p>
+
+<div class="grid grid-3" style="margin-bottom: 2rem;">
+    <div class="card">
+        <h3>{{ total_appointments }}</h3>
+        <p style="color: var(--muted);">Total appointments</p>
+    </div>
+    <div class="card">
+        <h3>{{ total_doctors }}</h3>
+        <p style="color: var(--muted);">Active doctors</p>
+    </div>
+    <div class="card">
+        <h3>{{ total_patients }}</h3>
+        <p style="color: var(--muted);">Total patients</p>
+    </div>
+</div>
+
+<div class="card details-panel" style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;">
+    <div>
+        <h3 style="margin: 0;">Recent Appointments</h3>
+        <p style="margin: 0.5rem 0 0; color: var(--muted);">Quickly inspect the latest bookings across your doctors.</p>
+    </div>
+    <a href="{{ url_for('admin.doctors') }}" class="btn btn-primary">Manage Doctors</a>
+</div>
+
+{% if all_appointments %}
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in all_appointments %}
+            <tr>
+                <td><code style="background: #f0f0f0; padding: 0.2rem 0.5rem; border-radius: 4px;">{{ appointment.booking_id }}</code></td>
+                <td>{{ appointment.patient_name }}</td>
+                <td>Dr. {{ appointment.doctor_name }}</td>
+                <td>{{ appointment.slot_date }} {{ appointment.slot_time }}</td>
+                <td>
+                    <span class="badge {% if appointment.status == 'confirmed' %}badge-success{% elif appointment.status == 'completed' %}badge-muted{% else %}badge-warning{% endif %}">{{ appointment.status|upper }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align: center;">
+    <p style="margin: 0; color: var(--muted);">No appointments have been created yet.</p>
+</div>
+{% endif %}
+{% endblock %}

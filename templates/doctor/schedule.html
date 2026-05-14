@@ -1,0 +1,72 @@
+{% extends "doctor/base.html" %}
+
+{% block title %}My Schedule - Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title">Doctor Schedule</div>
+<p class="page-subtitle">Update your availability and review upcoming appointments with a modern dashboard.</p>
+
+<div class="card details-panel" style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;">
+    <div>
+        <h3 style="margin: 0;">Dr. {{ doctor.name }}</h3>
+        <p style="margin: 0.5rem 0 0; color: var(--muted);">{{ doctor.specialization }}</p>
+        <p style="margin: 0.75rem 0 0; color: var(--muted);">₹{{ doctor.fee }} · {{ doctor.slot_duration_mins }} min slots</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <span class="badge {% if doctor.is_available %}badge-success{% else %}badge-warning{% endif %}">
+            {% if doctor.is_available %}Available Now{% else %}Unavailable{% endif %}
+        </span>
+        <form method="POST" action="{{ url_for('doctor.toggle_availability') }}">
+            <button class="btn {% if doctor.is_available %}btn-warning{% else %}btn-success{% endif %}" type="submit">
+                {% if doctor.is_available %}Go Unavailable{% else %}Set Available{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="grid grid-3" style="margin-top: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="card">
+        <strong>Total Appointments</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ appointments|length }}</p>
+    </div>
+    <div class="card">
+        <strong>Confirmed</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ total_confirmed }}</p>
+    </div>
+    <div class="card">
+        <strong>Completed</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ total_completed }}</p>
+    </div>
+</div>
+
+{% if appointments %}
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Date & Time</th>
+                <th>City</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.patient_name }}</td>
+                <td>{{ appointment.slot_date }} · {{ appointment.slot_time }}</td>
+                <td>{{ appointment.patient_city }}</td>
+                <td>
+                    <span class="badge {% if appointment.status == 'confirmed' %}badge-success{% else %}badge-muted{% endif %}">{{ appointment.status|capitalize }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card details-panel" style="text-align: center;">
+    <p style="margin: 0; color: var(--muted);">No appointments have been booked yet. Set your availability to start seeing patients.</p>
+</div>
+{% endif %}
+{% endblock %}

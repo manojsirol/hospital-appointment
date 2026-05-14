@@ -1,0 +1,62 @@
+{% extends "patient/base.html" %}
+
+{% block title %}Select Appointment Slot - Hospital Booking{% endblock %}
+
+{% block content %}
+<div class="page-title">Choose the best appointment slot</div>
+<p class="page-subtitle">Select the time that fits your schedule and confirm your visit.</p>
+
+<div class="card details-panel">
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between;">
+        <div>
+            <h3 style="margin: 0;">{{ form.name }}</h3>
+            <p style="margin: 0.5rem 0 0; color: var(--muted);">Age {{ form.age }}, {{ form.city }}</p>
+        </div>
+        <div>
+            <p style="margin: 0; color: var(--muted);">Doctor</p>
+            <strong>Dr. {{ doctor.name }}</strong>
+        </div>
+        <div>
+            <p style="margin: 0; color: var(--muted);">Fee</p>
+            <strong>₹{{ doctor.fee }}</strong>
+        </div>
+    </div>
+</div>
+
+{% if slots %}
+<form method="POST" action="{{ url_for('patient.confirm_slot') }}">
+    <div class="card">
+        <h3>Available Slots</h3>
+        <table class="table" style="margin-top: 1.5rem;">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Select</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for slot in slots %}
+                <tr>
+                    <td>{{ slot.slot_date }}</td>
+                    <td>{{ slot.slot_time }}</td>
+                    <td style="text-align: center;"><input type="radio" name="slot_id" value="{{ slot.id }}" required></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+        <a href="{{ url_for('patient.book') }}" class="btn btn-secondary">Change Doctor</a>
+    </div>
+</form>
+{% else %}
+<div class="card">
+    <div class="page-title" style="font-size: 1.5rem;">No slots available</div>
+    <p style="color: var(--muted);">Please choose a different doctor or try again later.</p>
+    <a href="{{ url_for('patient.book') }}" class="btn btn-primary">Select Different Doctor</a>
+</div>
+{% endif %}
+{% endblock %}

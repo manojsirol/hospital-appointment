@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Staff Login{% endblock %}{% block content %}
+<div class="row justify-content-center mt-5"><div class="col-md-4"><div class="card p-4">
+  <h4 class="fw-bold text-center mb-4">🏥 Staff Login</h4>
+  <form method="POST" action="/login">
+    <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" class="form-control" required placeholder="admin@hospital.com"></div>
+    <div class="mb-4"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+    <button type="submit" class="btn btn-primary w-100">Login</button>
+  </form>
+  <p class="text-center text-muted small mt-3">Patients don't need login — <a href="/book">book directly</a></p>
+</div></div></div>{% endblock %}

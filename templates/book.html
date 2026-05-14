@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Book Appointment{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-5"><div class="card p-4">
+  <h3 class="fw-bold mb-1">Book an Appointment</h3>
+  <p class="text-muted mb-4">Fill 4 fields — no login needed</p>
+  <form method="POST" action="/book">
+    <div class="mb-3"><label class="form-label fw-semibold">Your Full Name</label><input type="text" name="name" class="form-control" placeholder="e.g. Priya Sharma" required></div>
+    <div class="mb-3"><label class="form-label fw-semibold">Your Age</label><input type="number" name="age" class="form-control" placeholder="e.g. 28" required></div>
+    <div class="mb-3"><label class="form-label fw-semibold">Your City</label><input type="text" name="city" class="form-control" placeholder="e.g. Bangalore" required></div>
+    <div class="mb-4"><label class="form-label fw-semibold">Select Doctor</label>
+      <select name="doctor_id" class="form-select" required>
+        <option value="">-- Pick specialization and doctor --</option>
+        {% for spec in specializations %}<optgroup label="{{ spec }}">
+          {% for d in doctors if d.specialization == spec %}<option value="{{ d.id }}" {% if request.args.get('doctor_id') == d.id|string %}selected{% endif %}>Dr. {{ d.name }} — ₹{{ d.fee }}</option>{% endfor %}
+        </optgroup>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 py-2">See Available Slots →</button>
+  </form>
+</div></div></div>{% endblock %}

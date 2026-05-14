@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - Hospital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app-shell" style="background: linear-gradient(135deg, #7c3aed 0%, #22d3ee 100%);">
+    <main class="container" style="max-width: 460px; margin-top: 5rem;">
+        <div class="card" style="padding: 2.5rem;">
+            <h1 class="page-title" style="margin-bottom: 1rem; color: #111;">Staff Login</h1>
+            <p class="page-subtitle" style="margin-bottom: 1.75rem;">Sign in to access the admin and doctor dashboards.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input class="form-control" type="email" id="email" name="email" required placeholder="admin@hospital.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input class="form-control" type="password" id="password" name="password" required placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" type="submit">Login</button>
+            </form>
+
+            <div class="details-panel" style="margin-top: 1.5rem; text-align: center;">
+                <p style="margin: 0.5rem 0; color: var(--muted);">Patients can book directly without login.</p>
+                <a class="btn btn-secondary" href="{{ url_for('patient.home') }}">Book as Patient</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

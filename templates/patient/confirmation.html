@@ -1,0 +1,46 @@
+{% extends "patient/base.html" %}
+
+{% block title %}Booking Confirmation - Hospital{% endblock %}
+
+{% block content %}
+<div class="page-title">Booking Confirmed</div>
+<p class="page-subtitle">Your appointment is scheduled. Keep this booking ID for reference.</p>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <h3>Booking ID</h3>
+    <p style="font-size: 1.5rem; font-weight: 700; margin: 0.75rem 0 0;">{{ booking_id }}</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card details-panel">
+        <h3>Appointment Summary</h3>
+        <div style="display: grid; gap: 0.9rem; margin-top: 1rem;">
+            <div><strong>Patient</strong><br>{{ patient.name }} · Age {{ patient.age }}</div>
+            <div><strong>City</strong><br>{{ patient.city }}</div>
+            <div><strong>Doctor</strong><br>Dr. {{ doctor.name }}</div>
+            <div><strong>Specialization</strong><br>{{ doctor.specialization }}</div>
+            <div><strong>When</strong><br>{{ slot.slot_date }} · {{ slot.slot_time }}</div>
+            <div><strong>Amount Paid</strong><br>₹{{ doctor.fee }}</div>
+        </div>
+    </div>
+    <div class="card details-panel">
+        <h3>What to do next</h3>
+        <ul style="margin-top: 1rem; line-height: 1.8;">
+            <li>Save your booking ID for future reference.</li>
+            <li>Arrive 10 minutes before the appointment time.</li>
+            <li>Bring ID and any medical documents.</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: stretch;">
+    <a href="{{ url_for('patient.home') }}" class="btn btn-primary" style="flex: 1; min-width: 170px;">Back to Home</a>
+    <button onclick="window.print()" class="btn btn-secondary" style="flex: 1; min-width: 170px;">Print Confirmation</button>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+    <h3>Need Help?</h3>
+    <p style="margin-top: 0.75rem; color: var(--muted);">Contact support if you need to reschedule or cancel your appointment.</p>
+    <p style="margin-top: 0.5rem; font-weight: 600;">support@hospital.com · +91-XXXX-XXXX-XXXX</p>
+</div>
+{% endblock %}

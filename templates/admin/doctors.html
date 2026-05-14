@@ -1,0 +1,132 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Manage Doctors - Admin{% endblock %}
+
+{% block content %}
+<div class="page-title">Manage Doctors</div>
+<p class="page-subtitle">Add doctors, update schedules, and set availability.</p>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <details>
+        <summary class="toggle-summary">+ Add New Doctor</summary>
+        <div class="details-panel" style="margin-top: 1rem;">
+            <form method="POST" action="{{ url_for('admin.add_doctor') }}">
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input class="form-control" type="text" name="name" required placeholder="Dr. Sharma">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input class="form-control" type="email" name="email" required placeholder="doctor@hospital.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input class="form-control" type="password" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input class="form-control" type="text" name="specialization" required placeholder="Cardiologist">
+                    </div>
+                    <div class="form-group">
+                        <label>Fee (₹)</label>
+                        <input class="form-control" type="number" name="fee" value="500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Patients / Day</label>
+                        <input class="form-control" type="number" name="max_patients" value="15" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Slot Duration (mins)</label>
+                        <input class="form-control" type="number" name="slot_duration" value="30" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <input class="form-control" type="time" name="start_time" value="09:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Time</label>
+                        <input class="form-control" type="time" name="end_time" value="17:00" required>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit" style="margin-top: 1rem;">Add Doctor & Generate Slots</button>
+            </form>
+        </div>
+    </details>
+</div>
+
+{% if doctors %}
+<div class="grid grid-3">
+    {% for doctor in doctors %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+            <div>
+                <h3 style="margin: 0;">Dr. {{ doctor.name }}</h3>
+                <p style="margin: 0.5rem 0 0; color: var(--muted);">{{ doctor.specialization }}</p>
+            </div>
+            <span class="badge {% if doctor.is_available %}badge-success{% else %}badge-warning{% endif %}">
+                {% if doctor.is_available %}Available{% else %}Unavailable{% endif %}
+            </span>
+        </div>
+        <div style="display: grid; gap: 0.75rem; margin-top: 1rem;">
+            <p style="margin: 0; color: var(--muted);">Email: {{ doctor.doctor_email }}</p>
+            <p style="margin: 0; color: var(--muted);">Fee: ₹{{ doctor.fee }}</p>
+            <p style="margin: 0; color: var(--muted);">Slots: {{ doctor.slot_duration_mins }} min</p>
+            <p style="margin: 0; color: var(--muted);">Capacity: {{ doctor.max_patients_per_day }}/day</p>
+            <p style="margin: 0; color: var(--muted);">Hours: {{ doctor.start_time[:5] }} - {{ doctor.end_time[:5] }}</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;">
+            <form method="POST" action="{{ url_for('admin.regenerate_slots', doctor_id=doctor.id) }}">
+                <button class="btn btn-secondary" type="submit">Regenerate Slots</button>
+            </form>
+            <details style="width: 100%;">
+                <summary class="toggle-summary">Edit details</summary>
+                <div class="details-panel" style="margin-top: 0.75rem;">
+                    <form method="POST" action="{{ url_for('admin.update_doctor', doctor_id=doctor.id) }}">
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Specialization</label>
+                                <input class="form-control" type="text" name="specialization" value="{{ doctor.specialization }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Fee (₹)</label>
+                                <input class="form-control" type="number" name="fee" value="{{ doctor.fee }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Max Patients / Day</label>
+                                <input class="form-control" type="number" name="max_patients" value="{{ doctor.max_patients_per_day }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Slot Duration (mins)</label>
+                                <input class="form-control" type="number" name="slot_duration" value="{{ doctor.slot_duration_mins }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Start Time</label>
+                                <input class="form-control" type="time" name="start_time" value="{{ doctor.start_time[:5] }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>End Time</label>
+                                <input class="form-control" type="time" name="end_time" value="{{ doctor.end_time[:5] }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Availability</label>
+                                <select class="form-select" name="is_available">
+                                    <option value="1" {% if doctor.is_available %}selected{% endif %}>Available</option>
+                                    <option value="0" {% if not doctor.is_available %}selected{% endif %}>Unavailable</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" type="submit" style="margin-top: 1rem;">Save Changes</button>
+                    </form>
+                </div>
+            </details>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center;">
+    <p style="margin: 0; color: var(--muted);">No doctors have been added yet. Use the form above to create the first doctor.</p>
+</div>
+{% endif %}
+{% endblock %}

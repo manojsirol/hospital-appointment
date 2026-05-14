@@ -1,0 +1,32 @@
+{% extends "doctor/base.html" %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title">Doctor Dashboard</div>
+<p class="page-subtitle">Manage your schedule and availability from one place.</p>
+
+<div class="grid grid-3" style="margin-bottom: 2rem;">
+    <div class="card">
+        <h3>{{ total_appointments }}</h3>
+        <p style="color: var(--muted);">Total appointments</p>
+    </div>
+    <div class="card">
+        <h3>{{ total_patients }}</h3>
+        <p style="color: var(--muted);">Unique patients</p>
+    </div>
+    <div class="card">
+        <h3>{{ upcoming_appointments }}</h3>
+        <p style="color: var(--muted);">Upcoming appointments</p>
+    </div>
+</div>
+
+<div class="card details-panel" style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;">
+    <div>
+        <h3 style="margin: 0;">Dr. {{ doctor.name }}</h3>
+        <p style="margin: 0.5rem 0 0; color: var(--muted);">{{ doctor.specialization }}</p>
+        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ doctor.start_time }} - {{ doctor.end_time }} · ₹{{ doctor.fee }} · {{ doctor.slot_duration_mins }} min slots</p>
+    </div>
+    <a href="{{ url_for('doctor.schedule') }}" class="btn btn-primary">View Schedule</a>
+</div>
+{% endblock %}

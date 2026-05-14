@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% block title %}Choose a Slot{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-7"><div class="card p-4">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div style="font-size:2.5rem;">👨‍⚕️</div>
+    <div><h4 class="mb-0 fw-bold">Dr. {{ doctor.name }}</h4>
+      <span class="badge bg-primary">{{ doctor.specialization }}</span><span class="ms-2 text-muted small">Fee: ₹{{ doctor.fee }}</span></div>
+  </div>
+  <p class="text-muted">Hi <strong>{{ form.name }}</strong>! Choose your preferred slot:</p>
+  {% if slots %}
+  <form method="POST" action="/confirm_slot">
+    <div class="d-flex flex-wrap my-3">
+      {% for slot in slots %}
+      <button type="button" class="slot-btn" onclick="pick('{{ slot.id }}',this,'{{ slot.slot_date }}','{{ slot.slot_time[:5] }}')">
+        📅 {{ slot.slot_date }}<br>🕐 {{ slot.slot_time[:5] }}
+      </button>{% endfor %}
+    </div>
+    <input type="hidden" name="slot_id" id="sid">
+    <div id="info" class="alert alert-info d-none">Selected: <strong id="stxt"></strong></div>
+    <button type="submit" id="cbtn" class="btn btn-primary w-100 mt-2 d-none">Confirm This Slot →</button>
+  </form>
+  {% else %}
+  <div class="alert alert-warning">No available slots for this doctor in the next 7 days.</div>
+  <a href="/book" class="btn btn-outline-primary">← Back</a>{% endif %}
+</div></div></div>{% endblock %}
+{% block extra_js %}<script>
+function pick(id,btn,d,t){
+  document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('sid').value=id;
+  document.getElementById('stxt').textContent=d+' at '+t;
+  document.getElementById('info').classList.remove('d-none');
+  document.getElementById('cbtn').classList.remove('d-none');
+}
+</script>{% endblock %}

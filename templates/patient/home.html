@@ -1,0 +1,53 @@
+{% extends "patient/base.html" %}
+
+{% block title %}Browse Doctors - Hospital Booking{% endblock %}
+
+{% block content %}
+<div class="page-title">Available Doctors</div>
+<p class="page-subtitle">Choose a doctor and book an appointment based on current availability.</p>
+
+<div class="card" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <strong>Patient booking made simple.</strong>
+        <p style="margin: 0.5rem 0 0; color: var(--muted);">Select a doctor and continue to slot selection.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('patient.book') }}">Book Appointment</a>
+</div>
+
+{% if doctors %}
+<div class="grid grid-3">
+    {% for doctor in doctors %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <h3 style="margin: 0;">Dr. {{ doctor.name }}</h3>
+                <p style="margin: 0.5rem 0 0; color: var(--muted);">{{ doctor.specialization }}</p>
+            </div>
+            <span class="badge {% if doctor.is_available %}badge-success{% else %}badge-warning{% endif %}">
+                {% if doctor.is_available %}Available{% else %}Unavailable{% endif %}
+            </span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-bottom: 1.25rem;">
+            <div>
+                <p style="margin: 0; color: var(--muted);">Fee</p>
+                <strong>₹{{ doctor.fee }}</strong>
+            </div>
+            <div>
+                <p style="margin: 0; color: var(--muted);">Slot</p>
+                <strong>{{ doctor.slot_duration_mins }} min</strong>
+            </div>
+        </div>
+        {% if doctor.is_available %}
+        <a class="btn btn-primary" href="{{ url_for('patient.book', doctor_id=doctor.id) }}">Book Now</a>
+        {% else %}
+        <button class="btn btn-secondary" disabled>Unavailable</button>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align:center;">
+    <p style="margin: 0; color: var(--muted);">No doctor profiles are available right now. Please check back later.</p>
+</div>
+{% endif %}
+{% endblock %}
