@@ -1,5 +1,5 @@
 """Doctor dashboard routes"""
-from flask import Blueprint, render_template, redirect, url_for, session, flash
+from flask import Blueprint, render_template, redirect, url_for, session, flash, request
 from functools import wraps
 from datetime import date
 from models import fetch_all, fetch_one, fetch_by_ids, update_row
@@ -55,27 +55,96 @@ def _attach_appointment_data(appointments):
 @login_required
 @doctor_required
 def schedule():
-    """Doctor view their schedule and appointments"""
+    """Doctor view their schedule — only active (confirmed) appointments"""
     doctor = fetch_one('doctors', eq={'user_id': session['user_id']})
 
     if not doctor:
         flash('Doctor profile not found', 'error')
         return redirect(url_for('auth.login'))
 
-    appointments = fetch_all('appointments', eq={'doctor_id': doctor['id']})
-    appointments = _attach_appointment_data(appointments)
-    appointments.sort(key=lambda item: (item.get('slot_date') or '', item.get('slot_time') or ''), reverse=True)
+    all_appointments = fetch_all('appointments', eq={'doctor_id': doctor['id']})
+    all_appointments = _attach_appointment_data(all_appointments)
 
-    total_completed = sum(1 for appointment in appointments if appointment.get('status') == 'completed')
-    total_confirmed = sum(1 for appointment in appointments if appointment.get('status') == 'confirmed')
+    # Split into active (confirmed) and closed (completed/cancelled)
+    active_appointments = [a for a in all_appointments if a.get('status') == 'confirmed']
+    active_appointments.sort(key=lambda item: (item.get('slot_date') or '', item.get('slot_time') or ''))
+
+    total_completed = sum(1 for a in all_appointments if a.get('status') == 'completed')
+    total_confirmed = len(active_appointments)
 
     return render_template(
         'doctor/schedule.html',
         doctor=doctor,
-        appointments=appointments,
+        appointments=active_appointments,
         total_completed=total_completed,
         total_confirmed=total_confirmed,
+        total_all=len(all_appointments),
     )
+
+
+@doctor_bp.route('/closed')
+@login_required
+@doctor_required
+def closed():
+    """Doctor view closed (completed) appointments"""
+    doctor = fetch_one('doctors', eq={'user_id': session['user_id']})
+
+    if not doctor:
+        flash('Doctor profile not found', 'error')
+        return redirect(url_for('auth.login'))
+
+    all_appointments = fetch_all('appointments', eq={'doctor_id': doctor['id']})
+    all_appointments = _attach_appointment_data(all_appointments)
+
+    closed_appointments = [a for a in all_appointments if a.get('status') in ('completed', 'cancelled')]
+    closed_appointments.sort(key=lambda item: (item.get('slot_date') or '', item.get('slot_time') or ''), reverse=True)
+
+    total_revenue = sum(a.get('amount_paid', 0) for a in closed_appointments if a.get('status') == 'completed')
+
+    return render_template(
+        'doctor/closed.html',
+        doctor=doctor,
+        appointments=closed_appointments,
+        total_revenue=total_revenue,
+    )
+
+
+@doctor_bp.route('/update_status/<appointment_id>', methods=['POST'])
+@login_required
+@doctor_required
+def update_status(appointment_id):
+    """Allow a doctor to change the status of their own appointment"""
+    doctor = fetch_one('doctors', eq={'user_id': session['user_id']})
+
+    if not doctor:
+        flash('Doctor profile not found', 'error')
+        return redirect(url_for('auth.login'))
+
+    appointment = fetch_one('appointments', eq={'id': appointment_id})
+
+    if not appointment:
+        flash('Appointment not found.', 'error')
+        return redirect(url_for('doctor.schedule'))
+
+    # Only the assigned doctor can change the status
+    if appointment['doctor_id'] != doctor['id']:
+        flash('You can only manage your own appointments.', 'error')
+        return redirect(url_for('doctor.schedule'))
+
+    new_status = request.form.get('status', '')
+
+    if new_status not in ('completed', 'cancelled'):
+        flash('Invalid status.', 'error')
+        return redirect(url_for('doctor.schedule'))
+
+    update_row('appointments', {'status': new_status}, eq={'id': appointment_id})
+
+    if new_status == 'completed':
+        flash(f'Appointment marked as completed.', 'success')
+    else:
+        flash(f'Appointment has been cancelled.', 'success')
+
+    return redirect(url_for('doctor.schedule'))
 
 
 @doctor_bp.route('/availability', methods=['POST'])
@@ -122,6 +191,7 @@ def dashboard():
         if appointment.get('status') == 'confirmed'
         and slot_map.get(appointment['slot_id'], {}).get('slot_date', '') >= date.today().isoformat()
     )
+    total_revenue = sum(a.get('amount_paid', 0) for a in appointments if a.get('status') == 'completed')
 
     return render_template(
         'doctor/dashboard.html',
@@ -129,4 +199,5 @@ def dashboard():
         total_appointments=total_appointments,
         total_patients=total_patients,
         upcoming_appointments=upcoming_appointments,
+        total_revenue=total_revenue,
     )

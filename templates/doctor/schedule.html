@@ -3,8 +3,8 @@
 {% block title %}My Schedule - Doctor Dashboard{% endblock %}
 
 {% block content %}
-<div class="page-title">Doctor Schedule</div>
-<p class="page-subtitle">Update your availability and review upcoming appointments with a modern dashboard.</p>
+<div class="page-title">My Schedule</div>
+<p class="page-subtitle">Manage your active appointments. Mark them as completed or cancel when done.</p>
 
 <div class="card details-panel" style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;">
     <div>
@@ -27,16 +27,22 @@
 <div class="grid grid-3" style="margin-top: 1.5rem; margin-bottom: 1.5rem;">
     <div class="card">
         <strong>Total Appointments</strong>
-        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ appointments|length }}</p>
+        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ total_all }}</p>
     </div>
     <div class="card">
-        <strong>Confirmed</strong>
-        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ total_confirmed }}</p>
+        <strong>Active / Confirmed</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--success); font-weight: 700;">{{ total_confirmed }}</p>
     </div>
     <div class="card">
         <strong>Completed</strong>
         <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ total_completed }}</p>
     </div>
+</div>
+
+<!-- ACTIVE APPOINTMENTS -->
+<div class="section-header" style="margin-bottom: 1rem;">
+    <h2 style="margin: 0;">Active Appointments</h2>
+    <p style="margin: 0.25rem 0 0; color: var(--muted);">These appointments are confirmed and awaiting your action.</p>
 </div>
 
 {% if appointments %}
@@ -45,19 +51,36 @@
         <thead>
             <tr>
                 <th>Patient</th>
-                <th>Date & Time</th>
+                <th>Age</th>
                 <th>City</th>
+                <th>Date & Time</th>
+                <th>Fee</th>
                 <th>Status</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
             {% for appointment in appointments %}
             <tr>
-                <td>{{ appointment.patient_name }}</td>
-                <td>{{ appointment.slot_date }} · {{ appointment.slot_time }}</td>
+                <td><strong>{{ appointment.patient_name }}</strong></td>
+                <td>{{ appointment.patient_age }}</td>
                 <td>{{ appointment.patient_city }}</td>
+                <td>{{ appointment.slot_date }} · {{ appointment.slot_time }}</td>
+                <td>₹{{ appointment.amount_paid }}</td>
                 <td>
-                    <span class="badge {% if appointment.status == 'confirmed' %}badge-success{% else %}badge-muted{% endif %}">{{ appointment.status|capitalize }}</span>
+                    <span class="badge badge-success">Confirmed</span>
+                </td>
+                <td>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <form method="POST" action="{{ url_for('doctor.update_status', appointment_id=appointment.id) }}" onsubmit="return confirm('Mark this appointment as completed?')">
+                            <input type="hidden" name="status" value="completed">
+                            <button class="btn btn-sm btn-complete" type="submit">✓ Complete</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('doctor.update_status', appointment_id=appointment.id) }}" onsubmit="return confirm('Are you sure you want to cancel this appointment?')">
+                            <input type="hidden" name="status" value="cancelled">
+                            <button class="btn btn-sm btn-cancel" type="submit">✕ Cancel</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
@@ -66,7 +89,7 @@
 </div>
 {% else %}
 <div class="card details-panel" style="text-align: center;">
-    <p style="margin: 0; color: var(--muted);">No appointments have been booked yet. Set your availability to start seeing patients.</p>
+    <p style="margin: 0; color: var(--muted);">No active appointments right now. All caught up! 🎉</p>
 </div>
 {% endif %}
 {% endblock %}

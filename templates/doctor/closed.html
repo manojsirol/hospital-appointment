@@ -1,0 +1,66 @@
+{% extends "doctor/base.html" %}
+
+{% block title %}Closed Appointments - Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title">Closed Appointments</div>
+<p class="page-subtitle">Review your completed and cancelled appointments with billing details.</p>
+
+<div class="grid grid-3" style="margin-bottom: 1.5rem;">
+    <div class="card">
+        <strong>Closed Appointments</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--muted);">{{ appointments|length }}</p>
+    </div>
+    <div class="card">
+        <strong>Completed</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--success); font-weight: 700;">{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</p>
+    </div>
+    <div class="card">
+        <strong>Total Revenue</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--primary); font-weight: 700;">₹{{ total_revenue }}</p>
+    </div>
+</div>
+
+{% if appointments %}
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Age</th>
+                <th>City</th>
+                <th>Date & Time</th>
+                <th>Bill Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td><strong>{{ appointment.patient_name }}</strong></td>
+                <td>{{ appointment.patient_age }}</td>
+                <td>{{ appointment.patient_city }}</td>
+                <td>{{ appointment.slot_date }} · {{ appointment.slot_time }}</td>
+                <td>₹{{ appointment.amount_paid }}</td>
+                <td>
+                    <span class="badge {% if appointment.payment_status == 'paid' %}badge-success{% else %}badge-warning{% endif %}">
+                        {{ appointment.payment_status|upper }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge {% if appointment.status == 'completed' %}badge-completed{% else %}badge-cancelled{% endif %}">
+                        {{ appointment.status|upper }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card details-panel" style="text-align: center;">
+    <p style="margin: 0; color: var(--muted);">No closed appointments yet. Complete appointments from your schedule to see them here.</p>
+</div>
+{% endif %}
+{% endblock %}

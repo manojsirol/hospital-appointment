@@ -360,3 +360,47 @@ textarea {
     flex-wrap: wrap;
   }
 }
+
+/* ── Action buttons (doctor schedule) ── */
+.btn-sm {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-sm:hover {
+  transform: translateY(-1px);
+}
+
+.btn-complete {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.25);
+}
+
+.btn-cancel {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.2);
+}
+
+/* ── Status badges (completed / cancelled) ── */
+.badge-completed {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ── Section headers ── */
+.section-header {
+  margin-top: 0.5rem;
+}
+

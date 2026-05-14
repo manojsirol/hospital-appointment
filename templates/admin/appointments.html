@@ -6,8 +6,30 @@
 <div class="page-title">Appointments</div>
 <p class="page-subtitle">View all bookings, fees collected, and appointment status in one place.</p>
 
-{% if appointments %}
-<div class="card">
+<!-- Summary Cards -->
+<div class="grid grid-3" style="margin-bottom: 2rem;">
+    <div class="card">
+        <strong>Active Appointments</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--success); font-weight: 700; font-size: 1.5rem;">{{ active_appointments|length }}</p>
+    </div>
+    <div class="card">
+        <strong>Closed Appointments</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--muted); font-size: 1.5rem;">{{ closed_appointments|length }}</p>
+    </div>
+    <div class="card">
+        <strong>Total Revenue (Completed)</strong>
+        <p style="margin: 0.75rem 0 0; color: var(--primary); font-weight: 700; font-size: 1.5rem;">₹{{ total_revenue }}</p>
+    </div>
+</div>
+
+<!-- ACTIVE APPOINTMENTS -->
+<div class="section-header" style="margin-bottom: 1rem;">
+    <h2 style="margin: 0;">🟢 Active Appointments</h2>
+    <p style="margin: 0.25rem 0 0; color: var(--muted);">Confirmed bookings awaiting doctor action.</p>
+</div>
+
+{% if active_appointments %}
+<div class="card" style="margin-bottom: 2.5rem;">
     <table class="table">
         <thead>
             <tr>
@@ -20,7 +42,7 @@
             </tr>
         </thead>
         <tbody>
-            {% for appointment in appointments %}
+            {% for appointment in active_appointments %}
             <tr>
                 <td><code style="background: #f0f0f0; padding: 0.2rem 0.5rem; border-radius: 4px;">{{ appointment.booking_id }}</code></td>
                 <td>{{ appointment.patient_name }}</td>
@@ -28,7 +50,56 @@
                 <td>{{ appointment.slot_date }} {{ appointment.slot_time }}</td>
                 <td>₹{{ appointment.amount_paid }}</td>
                 <td>
-                    <span class="badge {% if appointment.status == 'confirmed' %}badge-success{% elif appointment.status == 'completed' %}badge-muted{% else %}badge-warning{% endif %}">{{ appointment.status|upper }}</span>
+                    <span class="badge badge-success">CONFIRMED</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align: center; margin-bottom: 2.5rem;">
+    <p style="margin: 0; color: var(--muted);">No active appointments right now.</p>
+</div>
+{% endif %}
+
+<!-- CLOSED APPOINTMENTS -->
+<div class="section-header" style="margin-bottom: 1rem;">
+    <h2 style="margin: 0;">📋 Closed Appointments</h2>
+    <p style="margin: 0.25rem 0 0; color: var(--muted);">Completed and cancelled bookings with billing details.</p>
+</div>
+
+{% if closed_appointments %}
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date & Time</th>
+                <th>Bill Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in closed_appointments %}
+            <tr>
+                <td><code style="background: #f0f0f0; padding: 0.2rem 0.5rem; border-radius: 4px;">{{ appointment.booking_id }}</code></td>
+                <td>{{ appointment.patient_name }}</td>
+                <td>Dr. {{ appointment.doctor_name }}</td>
+                <td>{{ appointment.slot_date }} {{ appointment.slot_time }}</td>
+                <td>₹{{ appointment.amount_paid }}</td>
+                <td>
+                    <span class="badge {% if appointment.payment_status == 'paid' %}badge-success{% else %}badge-warning{% endif %}">
+                        {{ appointment.payment_status|upper }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge {% if appointment.status == 'completed' %}badge-completed{% else %}badge-cancelled{% endif %}">
+                        {{ appointment.status|upper }}
+                    </span>
                 </td>
             </tr>
             {% endfor %}
@@ -37,7 +108,7 @@
 </div>
 {% else %}
 <div class="card" style="text-align: center;">
-    <p style="margin: 0; color: var(--muted);">No appointments have been recorded yet.</p>
+    <p style="margin: 0; color: var(--muted);">No closed appointments yet.</p>
 </div>
 {% endif %}
 {% endblock %}

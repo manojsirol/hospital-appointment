@@ -212,9 +212,21 @@ def regenerate_slots(doctor_id):
 @login_required
 @admin_required
 def appointments():
-    """View all appointments"""
+    """View all appointments — split into active and closed"""
     appointments_list = fetch_all('appointments', order=[('created_at', True)])
     appointments_list = _attach_appointment_details(appointments_list)
-    appointments_list.sort(key=lambda item: (item.get('slot_date') or '', item.get('slot_time') or ''), reverse=True)
 
-    return render_template('admin/appointments.html', appointments=appointments_list)
+    active = [a for a in appointments_list if a.get('status') == 'confirmed']
+    closed = [a for a in appointments_list if a.get('status') in ('completed', 'cancelled')]
+
+    active.sort(key=lambda item: (item.get('slot_date') or '', item.get('slot_time') or ''))
+    closed.sort(key=lambda item: (item.get('slot_date') or '', item.get('slot_time') or ''), reverse=True)
+
+    total_revenue = sum(a.get('amount_paid', 0) for a in closed if a.get('status') == 'completed')
+
+    return render_template(
+        'admin/appointments.html',
+        active_appointments=active,
+        closed_appointments=closed,
+        total_revenue=total_revenue,
+    )
